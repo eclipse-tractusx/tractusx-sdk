@@ -704,9 +704,6 @@ class DspTools:
 
         @returns: dict: the selected policy or None if no valid policy was found
         """
-        if allowed_policies is None:
-            allowed_policies = []
-
         ### Policy Evaluation
         policies: dict | list | None = _get_policies(dataset)
 
