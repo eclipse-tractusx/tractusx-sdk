@@ -1832,6 +1832,17 @@ class TestPolicyMismatchEvidence:
         assert raised.value.allowed_policies == []
         assert [e.verdict for e in raised.value.evaluations] == [PolicyVerdict.EMPTY_ALLOW_LIST]
 
+    def test_omitted_allow_list_rejects_everything(self):
+        with pytest.raises(PolicyMismatchError) as raised:
+            DspTools.filter_assets_and_policies(catalog=SATURN_CATALOG)
+
+        assert [e.verdict for e in raised.value.evaluations] == [PolicyVerdict.EMPTY_ALLOW_LIST]
+
+    def test_none_allow_list_accepts_every_asset_policy(self):
+        selections = DspTools.filter_assets_and_policies(catalog=SATURN_CATALOG, allowed_policies=None)
+        assert len(selections) == 1
+        assert selections[0].asset_id == "ichub:asset:dtr:9foUM7pmSTrr5LZnx0NqiQ"
+
 
 class TestAssetPolicySelection:
 

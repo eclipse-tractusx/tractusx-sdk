@@ -624,7 +624,7 @@ class DspTools:
     """
     
     @staticmethod
-    def filter_assets_and_policies(catalog:dict, allowed_policies:Sequence | None=[]) -> list[AssetPolicySelection]:
+    def filter_assets_and_policies(catalog:dict, allowed_policies:Sequence | None=()) -> list[AssetPolicySelection]:
         """
         Method to select a asset and policy from a DCAT Catalog.
 
@@ -695,7 +695,7 @@ class DspTools:
         return len(dataset) == 0
         
     @staticmethod
-    def get_dataset_policy(dataset:dict, allowed_policies:Sequence | None=[]) -> dict | None:
+    def get_dataset_policy(dataset:dict, allowed_policies:Sequence | None=()) -> dict | None:
         """
         Gets a valid policy from an dataset.
 
