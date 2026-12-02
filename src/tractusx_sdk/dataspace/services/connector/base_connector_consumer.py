@@ -1828,6 +1828,76 @@ class BaseConnectorConsumerService(BaseService):
             **self._trace_kwargs()
         )
 
+    def _execute_body_request(
+        self,
+        method: str,
+        counter_party_id: str,
+        counter_party_address: str,
+        filter_expression: list[dict],
+        path: str = "/",
+        json=None,
+        data=None,
+        policies: Sequence[dict] | None = (),
+        max_wait: int = 60,
+        poll_interval: int = 1,
+        catalog_context: dict = DEFAULT_CONTEXT,
+        negotiation_context: dict | list = DEFAULT_NEGOTIATION_CONTEXT,
+        **kwargs,
+    ) -> Response:
+        """Shared DSP negotiation and HTTP POST/PUT execution for the dataplane."""
+        protocol = kwargs.pop("protocol", DSP_0_8)
+        content_type = kwargs.pop("content_type", "application/json")
+        verify = kwargs.pop("verify", True)
+        headers = kwargs.pop("headers", None)
+        timeout = kwargs.pop("timeout", None)
+        allow_redirects = kwargs.pop("allow_redirects", False)
+        session = kwargs.pop("session", None)
+
+        dataplane_url, access_token = self.do_dsp(
+            counter_party_id=counter_party_id,
+            counter_party_address=counter_party_address,
+            policies=policies,
+            protocol=protocol,
+            filter_expression=filter_expression,
+            max_wait=max_wait,
+            poll_interval=poll_interval,
+            catalog_context=catalog_context,
+            negotiation_context=negotiation_context,
+        )
+
+        if dataplane_url is None or access_token is None:
+            raise RuntimeError(_NO_DATAPLANE_ERROR)
+
+        url: str = dataplane_url + path
+        dataplane_headers: dict = self.get_data_plane_headers(access_token=access_token, content_type=content_type)
+        merged_headers: dict = (headers | dataplane_headers) if headers else dataplane_headers
+
+        if session:
+            sender = HttpTools.do_post_with_session if method == "POST" else HttpTools.do_put_with_session
+            return sender(
+                url=url,
+                json=json,
+                data=data,
+                headers=merged_headers,
+                verify=verify,
+                timeout=timeout,
+                allow_redirects=allow_redirects,
+                session=session,
+                **self._trace_kwargs(),
+            )
+
+        sender = HttpTools.do_post if method == "POST" else HttpTools.do_put
+        return sender(
+            url=url,
+            json=json,
+            data=data,
+            headers=merged_headers,
+            verify=verify,
+            timeout=timeout,
+            allow_redirects=allow_redirects,
+            **self._trace_kwargs(),
+        )
+
     def do_post(
         self,
         counter_party_id: str,
@@ -1874,59 +1944,22 @@ class BaseConnectorConsumerService(BaseService):
         Returns:
         Response: The HTTP response from the POST request. If the request fails, an Exception is raised.
         """
-        ## Extract request kwargs
-        protocol = kwargs.pop("protocol", DSP_0_8)
-        content_type = kwargs.pop("content_type", "application/json")
-        verify = kwargs.pop("verify", True)
-        headers = kwargs.pop("headers", None)
-        timeout = kwargs.pop("timeout", None)
-        allow_redirects = kwargs.pop("allow_redirects", False)
-        session = kwargs.pop("session", None)
-
-        dataplane_url, access_token = self.do_dsp(
+        return self._execute_body_request(
+            "POST",
             counter_party_id=counter_party_id,
             counter_party_address=counter_party_address,
-            policies=policies,
-            protocol=protocol,
             filter_expression=filter_expression,
+            path=path,
+            json=json,
+            data=data,
+            policies=policies,
             max_wait=max_wait,
             poll_interval=poll_interval,
             catalog_context=catalog_context,
-            negotiation_context=negotiation_context
+            negotiation_context=negotiation_context,
+            **kwargs,
         )
 
-        if dataplane_url is None or access_token is None:
-            raise RuntimeError(_NO_DATAPLANE_ERROR)
-
-        ## Build edr transfer url
-        url: str = dataplane_url + path
-
-        dataplane_headers: dict = self.get_data_plane_headers(access_token=access_token, content_type=content_type)
-        merged_headers: dict = (headers | dataplane_headers) if headers else dataplane_headers
-
-        if session:
-            return HttpTools.do_post_with_session(
-                url=url,
-                json=json,
-                data=data,
-                headers=merged_headers,
-                verify=verify,
-                timeout=timeout,
-                allow_redirects=allow_redirects,
-                session=session,
-                **self._trace_kwargs()
-            )
-
-        return HttpTools.do_post(
-            url=url,
-            json=json,
-            data=data,
-            headers=merged_headers,
-            verify=verify,
-            timeout=timeout,
-            allow_redirects=allow_redirects,
-            **self._trace_kwargs()
-        )
     def do_put(
         self,
         counter_party_id: str,
@@ -1973,56 +2006,18 @@ class BaseConnectorConsumerService(BaseService):
         Returns:
         Response: The HTTP response from the PUT request. If the request fails, an Exception is raised.
         """
-        ## Extract request kwargs
-        protocol = kwargs.pop("protocol", DSP_0_8)
-        content_type = kwargs.pop("content_type", "application/json")
-        verify = kwargs.pop("verify", True)
-        headers = kwargs.pop("headers", None)
-        timeout = kwargs.pop("timeout", None)
-        allow_redirects = kwargs.pop("allow_redirects", False)
-        session = kwargs.pop("session", None)
-
-        dataplane_url, access_token = self.do_dsp(
+        return self._execute_body_request(
+            "PUT",
             counter_party_id=counter_party_id,
             counter_party_address=counter_party_address,
-            policies=policies,
-            protocol=protocol,
             filter_expression=filter_expression,
+            path=path,
+            json=json,
+            data=data,
+            policies=policies,
             max_wait=max_wait,
             poll_interval=poll_interval,
             catalog_context=catalog_context,
-            negotiation_context=negotiation_context
-        )
-
-        if dataplane_url is None or access_token is None:
-            raise RuntimeError(_NO_DATAPLANE_ERROR)
-
-        ## Build edr transfer url
-        url: str = dataplane_url + path
-
-        dataplane_headers: dict = self.get_data_plane_headers(access_token=access_token, content_type=content_type)
-        merged_headers: dict = (headers | dataplane_headers) if headers else dataplane_headers
-
-        if session:
-            return HttpTools.do_put_with_session(
-                url=url,
-                json=json,
-                data=data,
-                headers=merged_headers,
-                verify=verify,
-                timeout=timeout,
-                allow_redirects=allow_redirects,
-                session=session,
-                **self._trace_kwargs()
-            )
-
-        return HttpTools.do_put(
-            url=url,
-            json=json,
-            data=data,
-            headers=merged_headers,
-            verify=verify,
-            timeout=timeout,
-            allow_redirects=allow_redirects,
-            **self._trace_kwargs()
+            negotiation_context=negotiation_context,
+            **kwargs,
         )

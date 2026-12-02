@@ -997,6 +997,114 @@ class ConnectorConsumerService(BaseConnectorConsumerService):
             allow_redirects=allow_redirects, session=session
         )
     
+    def _execute_body_with_bpnl(
+        self,
+        method: str,
+        bpnl: str,
+        counter_party_address: str,
+        filter_expression: list[dict],
+        path: str = "/",
+        json=None,
+        data=None,
+        policies: Sequence[dict] | None = (),
+        max_wait: int = 60,
+        poll_interval: int = 1,
+        catalog_context: dict = DEFAULT_CONTEXT,
+        negotiation_context: dict | list = DEFAULT_NEGOTIATION_CONTEXT,
+        **kwargs,
+    ) -> Response:
+        """Shared BPNL DSP negotiation and HTTP POST/PUT execution for Saturn."""
+        content_type = kwargs.pop("content_type", self.APPLICATION_JSON_CONTENT_TYPE)
+        verify = kwargs.pop("verify", True)
+        headers = kwargs.pop("headers", None)
+        timeout = kwargs.pop("timeout", None)
+        allow_redirects = kwargs.pop("allow_redirects", False)
+        session = kwargs.pop("session", None)
+
+        dataplane_url, access_token = self.do_dsp_with_bpnl(
+            bpnl=bpnl,
+            counter_party_address=counter_party_address,
+            policies=policies,
+            filter_expression=filter_expression,
+            max_wait=max_wait,
+            poll_interval=poll_interval,
+            catalog_context=catalog_context,
+            negotiation_context=negotiation_context,
+        )
+
+        if dataplane_url is None or access_token is None:
+            raise RuntimeError(self.ERROR_NO_DATAPLANE_OR_TOKEN)
+
+        return self._execute_http_request(
+            method=method,
+            dataplane_url=dataplane_url,
+            access_token=access_token,
+            path=path,
+            content_type=content_type,
+            json=json,
+            data=data,
+            verify=verify,
+            headers=headers,
+            timeout=timeout,
+            allow_redirects=allow_redirects,
+            session=session,
+        )
+
+    def _execute_body_by_id(
+        self,
+        method: str,
+        counter_party_id: str,
+        counter_party_address: str,
+        filter_expression: list[dict],
+        path: str = "/",
+        json=None,
+        data=None,
+        policies: Sequence[dict] | None = (),
+        max_wait: int = 60,
+        poll_interval: int = 1,
+        catalog_context: dict = DEFAULT_CONTEXT,
+        negotiation_context: dict | list = DEFAULT_NEGOTIATION_CONTEXT,
+        **kwargs,
+    ) -> Response:
+        """Shared counter_party_id DSP negotiation and HTTP POST/PUT execution for Saturn."""
+        protocol = kwargs.pop("protocol", self.DSP_2025)
+        content_type = kwargs.pop("content_type", self.APPLICATION_JSON_CONTENT_TYPE)
+        verify = kwargs.pop("verify", True)
+        headers = kwargs.pop("headers", None)
+        timeout = kwargs.pop("timeout", None)
+        allow_redirects = kwargs.pop("allow_redirects", False)
+        session = kwargs.pop("session", None)
+
+        dataplane_url, access_token = self.do_dsp(
+            counter_party_id=counter_party_id,
+            counter_party_address=counter_party_address,
+            policies=policies,
+            filter_expression=filter_expression,
+            max_wait=max_wait,
+            poll_interval=poll_interval,
+            protocol=protocol,
+            catalog_context=catalog_context,
+            negotiation_context=negotiation_context,
+        )
+
+        if dataplane_url is None or access_token is None:
+            raise RuntimeError(self.ERROR_NO_DATAPLANE_OR_TOKEN)
+
+        return self._execute_http_request(
+            method=method,
+            dataplane_url=dataplane_url,
+            access_token=access_token,
+            path=path,
+            content_type=content_type,
+            json=json,
+            data=data,
+            verify=verify,
+            headers=headers,
+            timeout=timeout,
+            allow_redirects=allow_redirects,
+            session=session,
+        )
+
     def do_post_with_bpnl(
         self,
         bpnl: str,
@@ -1039,34 +1147,22 @@ class ConnectorConsumerService(BaseConnectorConsumerService):
         Returns:
         Response: The HTTP response from the POST request. If the request fails, an Exception is raised.
         """
-        ## Extract request kwargs
-        content_type = kwargs.pop("content_type", self.APPLICATION_JSON_CONTENT_TYPE)
-        verify = kwargs.pop("verify", True)
-        headers = kwargs.pop("headers", None)
-        timeout = kwargs.pop("timeout", None)
-        allow_redirects = kwargs.pop("allow_redirects", False)
-        session = kwargs.pop("session", None)
-
-        dataplane_url, access_token = self.do_dsp_with_bpnl(
+        return self._execute_body_with_bpnl(
+            "POST",
             bpnl=bpnl,
             counter_party_address=counter_party_address,
-            policies=policies,
             filter_expression=filter_expression,
+            path=path,
+            json=json,
+            data=data,
+            policies=policies,
             max_wait=max_wait,
             poll_interval=poll_interval,
             catalog_context=catalog_context,
-            negotiation_context=negotiation_context
+            negotiation_context=negotiation_context,
+            **kwargs,
         )
 
-        if dataplane_url is None or access_token is None:
-            raise RuntimeError(self.ERROR_NO_DATAPLANE_OR_TOKEN)
-
-        return self._execute_http_request(
-            method='POST', dataplane_url=dataplane_url, access_token=access_token, path=path,
-            content_type=content_type, json=json, data=data, verify=verify, headers=headers,
-            timeout=timeout, allow_redirects=allow_redirects, session=session
-        )
-        
     def do_post(
         self,
         counter_party_id: str,
@@ -1110,36 +1206,22 @@ class ConnectorConsumerService(BaseConnectorConsumerService):
         Returns:
         Response: The HTTP response from the POST request. If the request fails, an Exception is raised.
         """
-        ## Extract request kwargs
-        protocol = kwargs.pop("protocol", self.DSP_2025)
-        content_type = kwargs.pop("content_type", self.APPLICATION_JSON_CONTENT_TYPE)
-        verify = kwargs.pop("verify", True)
-        headers = kwargs.pop("headers", None)
-        timeout = kwargs.pop("timeout", None)
-        allow_redirects = kwargs.pop("allow_redirects", False)
-        session = kwargs.pop("session", None)
-
-        dataplane_url, access_token = self.do_dsp(
+        return self._execute_body_by_id(
+            "POST",
             counter_party_id=counter_party_id,
             counter_party_address=counter_party_address,
-            policies=policies,
             filter_expression=filter_expression,
+            path=path,
+            json=json,
+            data=data,
+            policies=policies,
             max_wait=max_wait,
             poll_interval=poll_interval,
-            protocol=protocol,
             catalog_context=catalog_context,
-            negotiation_context=negotiation_context
+            negotiation_context=negotiation_context,
+            **kwargs,
         )
 
-        if dataplane_url is None or access_token is None:
-            raise RuntimeError(self.ERROR_NO_DATAPLANE_OR_TOKEN)
-
-        return self._execute_http_request(
-            method='POST', dataplane_url=dataplane_url, access_token=access_token, path=path,
-            content_type=content_type, json=json, data=data, verify=verify, headers=headers,
-            timeout=timeout, allow_redirects=allow_redirects, session=session
-        )
-    
     def do_put_with_bpnl(
         self,
         bpnl: str,
@@ -1182,32 +1264,20 @@ class ConnectorConsumerService(BaseConnectorConsumerService):
         Returns:
         Response: The HTTP response from the PUT request. If the request fails, an Exception is raised.
         """
-        ## Extract request kwargs
-        content_type = kwargs.pop("content_type", self.APPLICATION_JSON_CONTENT_TYPE)
-        verify = kwargs.pop("verify", True)
-        headers = kwargs.pop("headers", None)
-        timeout = kwargs.pop("timeout", None)
-        allow_redirects = kwargs.pop("allow_redirects", False)
-        session = kwargs.pop("session", None)
-
-        dataplane_url, access_token = self.do_dsp_with_bpnl(
+        return self._execute_body_with_bpnl(
+            "PUT",
             bpnl=bpnl,
             counter_party_address=counter_party_address,
-            policies=policies,
             filter_expression=filter_expression,
+            path=path,
+            json=json,
+            data=data,
+            policies=policies,
             max_wait=max_wait,
             poll_interval=poll_interval,
             catalog_context=catalog_context,
-            negotiation_context=negotiation_context
-        )
-
-        if dataplane_url is None or access_token is None:
-            raise RuntimeError(self.ERROR_NO_DATAPLANE_OR_TOKEN)
-
-        return self._execute_http_request(
-            method='PUT', dataplane_url=dataplane_url, access_token=access_token, path=path,
-            content_type=content_type, json=json, data=data, verify=verify, headers=headers,
-            timeout=timeout, allow_redirects=allow_redirects, session=session
+            negotiation_context=negotiation_context,
+            **kwargs,
         )
         
 
@@ -1368,32 +1438,18 @@ class ConnectorConsumerService(BaseConnectorConsumerService):
         Returns:
         Response: The HTTP response from the PUT request. If the request fails, an Exception is raised.
         """
-        ## Extract request kwargs
-        protocol = kwargs.pop("protocol", self.DSP_2025)
-        content_type = kwargs.pop("content_type", self.APPLICATION_JSON_CONTENT_TYPE)
-        verify = kwargs.pop("verify", True)
-        headers = kwargs.pop("headers", None)
-        timeout = kwargs.pop("timeout", None)
-        allow_redirects = kwargs.pop("allow_redirects", False)
-        session = kwargs.pop("session", None)
-
-        dataplane_url, access_token = self.do_dsp(
+        return self._execute_body_by_id(
+            "PUT",
             counter_party_id=counter_party_id,
             counter_party_address=counter_party_address,
-            policies=policies,
             filter_expression=filter_expression,
+            path=path,
+            json=json,
+            data=data,
+            policies=policies,
             max_wait=max_wait,
             poll_interval=poll_interval,
-            protocol=protocol,
             catalog_context=catalog_context,
-            negotiation_context=negotiation_context
-        )
-
-        if dataplane_url is None or access_token is None:
-            raise RuntimeError(self.ERROR_NO_DATAPLANE_OR_TOKEN)
-
-        return self._execute_http_request(
-            method='PUT', dataplane_url=dataplane_url, access_token=access_token, path=path,
-            content_type=content_type, json=json, data=data, verify=verify, headers=headers,
-            timeout=timeout, allow_redirects=allow_redirects, session=session
+            negotiation_context=negotiation_context,
+            **kwargs,
         )
