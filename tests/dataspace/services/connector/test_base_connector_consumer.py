@@ -335,3 +335,31 @@ class TestBaseConsumerConnectorService(unittest.TestCase):
         service, *_ = self.create_mock_service()
         headers = service.get_data_plane_headers("token", content_type="application/xml")
         self.assertEqual(headers["Content-Type"], "application/xml")
+
+    def test_data_plane_requests_verify_tls_by_default(self):
+        service, *_ = self.create_mock_service()
+        service.do_dsp = mock.Mock(return_value=("https://dataplane.example.org", "tok"))
+        for method_name, http_fn, extra in [
+            ("do_get", "do_get", {}),
+            ("do_post", "do_post", {"json": {"a": 1}}),
+            ("do_put", "do_put", {"data": "body"}),
+        ]:
+            with mock.patch(
+                f"tractusx_sdk.dataspace.services.connector.base_connector_consumer.HttpTools.{http_fn}"
+            ) as mock_http:
+                getattr(service, method_name)(
+                    counter_party_id="BPNL000000000001",
+                    counter_party_address="https://provider.example.org/dsp",
+                    filter_expression=[],
+                    **extra,
+                )
+                self.assertIs(mock_http.call_args.kwargs["verify"], True)
+
+                getattr(service, method_name)(
+                    counter_party_id="BPNL000000000001",
+                    counter_party_address="https://provider.example.org/dsp",
+                    filter_expression=[],
+                    verify=False,
+                    **extra,
+                )
+                self.assertIs(mock_http.call_args.kwargs["verify"], False)

@@ -120,7 +120,7 @@ class ConnectorConsumerService(BaseConnectorConsumerService):
         @param policies: Optional list of accepted policies. ``None`` uses the base-class behaviour.
         @param max_wait: Maximum seconds to wait for negotiation / EDR availability. Defaults to 60.
         @param poll_interval: Seconds between status-poll attempts. Defaults to 1.
-        @param verify: Whether to verify SSL certificates. Defaults to False.
+        @param verify: Whether to verify SSL certificates. Defaults to True.
         @param headers: Additional headers to include in the request. Defaults to {}.
         @param timeout: Request timeout in seconds. Defaults to None.
         @param params: URL parameters for the request. Defaults to None.
@@ -189,7 +189,7 @@ class ConnectorConsumerService(BaseConnectorConsumerService):
         @param policies: Optional list of accepted policies. ``None`` uses the base-class behaviour.
         @param max_wait: Maximum seconds to wait for negotiation / EDR availability. Defaults to 60.
         @param poll_interval: Seconds between status-poll attempts. Defaults to 1.
-        @param verify: Whether to verify SSL certificates. Defaults to False.
+        @param verify: Whether to verify SSL certificates. Defaults to True.
         @param headers: Additional headers to include in the request. Defaults to None.
         @param timeout: Request timeout in seconds. Defaults to None.
         @param allow_redirects: Whether to allow redirects. Defaults to False.
@@ -259,7 +259,7 @@ class ConnectorConsumerService(BaseConnectorConsumerService):
         @param policies: Optional list of accepted policies. ``None`` uses the base-class behaviour.
         @param max_wait: Maximum seconds to wait for negotiation / EDR availability. Defaults to 60.
         @param poll_interval: Seconds between status-poll attempts. Defaults to 1.
-        @param verify: Whether to verify SSL certificates. Defaults to False.
+        @param verify: Whether to verify SSL certificates. Defaults to True.
         @param headers: Additional headers to include in the request. Defaults to None.
         @param timeout: Request timeout in seconds. Defaults to None.
         @param allow_redirects: Whether to allow redirects. Defaults to False.
