@@ -21,6 +21,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #################################################################################
 
+import inspect
 import unittest
 from unittest.mock import Mock
 from fastapi import Request, HTTPException
@@ -468,13 +469,11 @@ class TestOAuth2Manager(unittest.TestCase):
             timeout=5
         )
 
-    @patch("tractusx_sdk.dataspace.managers.oauth2_manager.KeycloakOpenID")
-    def test_connect_timeout_is_keyword_only(self, mock_keycloak_cls):
-        manager = OAuth2Manager(self.auth_url, self.realm, self.clientid, self.clientsecret)
-
-        with self.assertRaises(TypeError):
-            manager.connect(self.auth_url, self.realm, self.clientid, self.clientsecret, 5)
-        mock_keycloak_cls.assert_not_called()
+    def test_timeout_is_keyword_only(self):
+        for method in (OAuth2Manager.__init__, OAuth2Manager.connect):
+            param = inspect.signature(method).parameters["timeout"]
+            self.assertEqual(param.kind, inspect.Parameter.KEYWORD_ONLY, method.__name__)
+            self.assertEqual(param.default, 60, method.__name__)
 
     @patch("tractusx_sdk.dataspace.managers.oauth2_manager.KeycloakOpenID")
     def test_default_timeout_is_60(self, mock_keycloak_cls):
