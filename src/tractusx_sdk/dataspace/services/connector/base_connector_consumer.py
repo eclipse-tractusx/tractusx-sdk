@@ -1766,7 +1766,7 @@ class BaseConnectorConsumerService(BaseService):
 
         Keyword Args:
         protocol (str): DSP protocol version. Defaults to DSP_0_8.
-        verify (bool): Whether to verify SSL certificates. Defaults to False.
+        verify (bool): Whether to verify SSL certificates. Defaults to True.
         headers (dict): Additional HTTP headers. Defaults to {}.
         timeout (int): Request timeout in seconds. Defaults to None.
         params (dict): URL query parameters. Defaults to None.
@@ -1778,7 +1778,7 @@ class BaseConnectorConsumerService(BaseService):
         """
         ## Extract request kwargs
         protocol = kwargs.pop("protocol", DSP_0_8)
-        verify = kwargs.pop("verify", False)
+        verify = kwargs.pop("verify", True)
         headers = kwargs.pop("headers", {})
         timeout = kwargs.pop("timeout", None)
         params = kwargs.pop("params", None)
@@ -1865,7 +1865,7 @@ class BaseConnectorConsumerService(BaseService):
         Keyword Args:
         protocol (str): DSP protocol version. Defaults to DSP_0_8.
         content_type (str): Content type of the request. Defaults to "application/json".
-        verify (bool): Whether to verify SSL certificates. Defaults to False.
+        verify (bool): Whether to verify SSL certificates. Defaults to True.
         headers (dict): Additional HTTP headers. Defaults to None.
         timeout (int): Request timeout in seconds. Defaults to None.
         allow_redirects (bool): Whether to allow redirects. Defaults to False.
@@ -1877,7 +1877,7 @@ class BaseConnectorConsumerService(BaseService):
         ## Extract request kwargs
         protocol = kwargs.pop("protocol", DSP_0_8)
         content_type = kwargs.pop("content_type", "application/json")
-        verify = kwargs.pop("verify", False)
+        verify = kwargs.pop("verify", True)
         headers = kwargs.pop("headers", None)
         timeout = kwargs.pop("timeout", None)
         allow_redirects = kwargs.pop("allow_redirects", False)
@@ -1964,7 +1964,7 @@ class BaseConnectorConsumerService(BaseService):
         Keyword Args:
         protocol (str): DSP protocol version. Defaults to DSP_0_8.
         content_type (str): Content type of the request. Defaults to "application/json".
-        verify (bool): Whether to verify SSL certificates. Defaults to False.
+        verify (bool): Whether to verify SSL certificates. Defaults to True.
         headers (dict): Additional HTTP headers. Defaults to None.
         timeout (int): Request timeout in seconds. Defaults to None.
         allow_redirects (bool): Whether to allow redirects. Defaults to False.
@@ -1976,7 +1976,7 @@ class BaseConnectorConsumerService(BaseService):
         ## Extract request kwargs
         protocol = kwargs.pop("protocol", DSP_0_8)
         content_type = kwargs.pop("content_type", "application/json")
-        verify = kwargs.pop("verify", False)
+        verify = kwargs.pop("verify", True)
         headers = kwargs.pop("headers", None)
         timeout = kwargs.pop("timeout", None)
         allow_redirects = kwargs.pop("allow_redirects", False)

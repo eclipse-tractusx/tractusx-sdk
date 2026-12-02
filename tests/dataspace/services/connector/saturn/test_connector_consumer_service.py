@@ -1453,6 +1453,34 @@ class TestSaturnConnectorConsumerService(TestCase):
 
         self.assertIsNone(self.service.get_transfer_process(agreement_id="agreement-123"))
 
+    def test_saturn_data_plane_methods_verify_tls_by_default(self):
+        """Public Saturn GET/POST/PUT methods verify TLS certificates unless verify=False is passed."""
+        self.service.do_dsp = mock.Mock(return_value=("https://dataplane.example.org", "tok"))
+        self.service.do_dsp_with_bpnl = mock.Mock(return_value=("https://dataplane.example.org", "tok"))
+        with mock.patch.object(self.service, "_execute_http_request") as mock_exec:
+            for method_name, id_kwarg in [
+                ("do_get", {"counter_party_id": "did:web:provider"}),
+                ("do_get_with_bpnl", {"bpnl": "BPNL000000000001"}),
+                ("do_post", {"counter_party_id": "did:web:provider", "json": {"a": 1}}),
+                ("do_post_with_bpnl", {"bpnl": "BPNL000000000001", "json": {"a": 1}}),
+                ("do_put", {"counter_party_id": "did:web:provider", "data": "body"}),
+                ("do_put_with_bpnl", {"bpnl": "BPNL000000000001", "data": "body"}),
+            ]:
+                getattr(self.service, method_name)(
+                    counter_party_address="https://provider.example.org/dsp",
+                    filter_expression=[],
+                    **id_kwarg,
+                )
+                self.assertIs(mock_exec.call_args.kwargs["verify"], True, method_name)
+
+                getattr(self.service, method_name)(
+                    counter_party_address="https://provider.example.org/dsp",
+                    filter_expression=[],
+                    verify=False,
+                    **id_kwarg,
+                )
+                self.assertIs(mock_exec.call_args.kwargs["verify"], False, method_name)
+
 
 if __name__ == '__main__':
     main()
