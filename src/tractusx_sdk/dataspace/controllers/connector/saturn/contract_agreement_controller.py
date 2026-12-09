@@ -43,17 +43,17 @@ class ContractAgreementController(GetControllerMixin, GetAllControllerMixin, Dma
         super().__init__(adapter)
 
     def get_negotiation_by_id(self, oid: str, **kwargs: Any) -> requests.Response:
-        return self.adapter.get(url=f"{V3}/{self.endpoint_url}/{oid}/negotiation", **kwargs)
+        return self.adapter.get(url=f"{V3}{self.endpoint_url}/{oid}/negotiation", **kwargs)
 
     def agreement_retirement(self, obj: ContractAgreementRetirementModel, **kwargs: Any) -> requests.Response:
         kwargs["data"] = obj.to_data()
-        return self.adapter.post(url=f"{V3}/{self.endpoint_url}/retirements", **kwargs)
+        return self.adapter.post(url=f"{V3}{self.endpoint_url}/retirements", **kwargs)
     
     def get_all_retired_agreements(self, **kwargs: Any) -> requests.Response:
-        return self.adapter.post(url=f"{V3}/{self.endpoint_url}/retirements/request", **kwargs)
+        return self.adapter.post(url=f"{V3}{self.endpoint_url}/retirements/request", **kwargs)
 
     def delete_retired_agreement_by_id(self, oid: str, **kwargs: Any) -> requests.Response:
-        return self.adapter.delete(url=f"{V3}/{self.endpoint_url}/retirements/{oid}", **kwargs)
+        return self.adapter.delete(url=f"{V3}{self.endpoint_url}/retirements/{oid}", **kwargs)
     
     def get_all_v4alpha(self, **kwargs: Any) -> requests.Response:
         return self.adapter.post(url=f"{V4_ALPHA}{self.endpoint_url}/request", **kwargs)
@@ -62,4 +62,4 @@ class ContractAgreementController(GetControllerMixin, GetAllControllerMixin, Dma
         return self.adapter.get(url=f"{V4_ALPHA}{self.endpoint_url}/{oid}", **kwargs)
     
     def get_negotiation_by_id_v4alpha(self, oid: str, **kwargs: Any) -> requests.Response:
-        return self.adapter.get(url=f"{V4_ALPHA}/{self.endpoint_url}/{oid}/negotiation", **kwargs)
+        return self.adapter.get(url=f"{V4_ALPHA}{self.endpoint_url}/{oid}/negotiation", **kwargs)

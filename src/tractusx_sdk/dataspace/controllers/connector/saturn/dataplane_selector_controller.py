@@ -39,7 +39,7 @@ class DataplaneSelectorController(DmaController):
     endpoint_url = "/dataplanes"
 
     def get_all_v3(self, **kwargs: Any) -> requests.Response:
-        return self.adapter.get(url=f"{V3}/{self.endpoint_url}", **kwargs)
+        return self.adapter.get(url=f"{V3}{self.endpoint_url}", **kwargs)
     
     def get_all_v4alpha(self, **kwargs: Any) -> requests.Response:
-        return self.adapter.get(url=f"{V4_ALPHA}/{self.endpoint_url}", **kwargs)
+        return self.adapter.get(url=f"{V4_ALPHA}{self.endpoint_url}", **kwargs)

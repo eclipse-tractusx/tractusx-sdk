@@ -26,7 +26,7 @@ from unittest import TestCase
 from unittest.mock import Mock
 
 from tractusx_sdk.dataspace.adapters.adapter import Adapter
-from tractusx_sdk.dataspace.constants import V4_ALPHA
+from tractusx_sdk.dataspace.constants import V3, V4_ALPHA
 from tractusx_sdk.dataspace.controllers.connector.saturn import ContractAgreementController
 
 
@@ -48,4 +48,43 @@ class TestSaturnContractAgreementController(TestCase):
 
         self.adapter.request.assert_called_once_with(
             "get", f"{V4_ALPHA}/contractagreements/agreement-1"
+        )
+
+    def test_get_negotiation_by_id_uses_single_slash(self):
+        self.controller.get_negotiation_by_id("agreement-1")
+
+        self.adapter.request.assert_called_once_with(
+            "get", f"{V3}/contractagreements/agreement-1/negotiation"
+        )
+
+    def test_agreement_retirement_uses_single_slash(self):
+        retirement = Mock()
+        retirement.to_data.return_value = '{"edc:agreementId": "agreement-1"}'
+
+        self.controller.agreement_retirement(retirement)
+
+        self.adapter.request.assert_called_once_with(
+            "post", f"{V3}/contractagreements/retirements",
+            data='{"edc:agreementId": "agreement-1"}'
+        )
+
+    def test_get_all_retired_agreements_uses_single_slash(self):
+        self.controller.get_all_retired_agreements()
+
+        self.adapter.request.assert_called_once_with(
+            "post", f"{V3}/contractagreements/retirements/request"
+        )
+
+    def test_delete_retired_agreement_by_id_uses_single_slash(self):
+        self.controller.delete_retired_agreement_by_id("agreement-1")
+
+        self.adapter.request.assert_called_once_with(
+            "delete", f"{V3}/contractagreements/retirements/agreement-1"
+        )
+
+    def test_get_negotiation_by_id_v4alpha_uses_single_slash(self):
+        self.controller.get_negotiation_by_id_v4alpha("agreement-1")
+
+        self.adapter.request.assert_called_once_with(
+            "get", f"{V4_ALPHA}/contractagreements/agreement-1/negotiation"
         )

@@ -1,6 +1,7 @@
 #################################################################################
 # Eclipse Tractus-X - Software Development KIT
 #
+# Copyright (c) 2026 LKS Next
 # Copyright (c) 2026 DRÄXLMAIER Group
 # (represented by Lisa Dräxlmaier GmbH)
 # Copyright (c) 2026 Contributors to the Eclipse Foundation
@@ -153,6 +154,26 @@ class TestHttpSubmodelAdapter(unittest.TestCase):
 
         self.assertEqual(result, {"ok": True})
 
+
+    def test_del_closes_client(self):
+        client = self.adapter.client
+
+        self.adapter.__del__()
+
+        client.close.assert_called_once_with()
+
+    def test_del_suppresses_close_errors(self):
+        self.adapter.client.close.side_effect = RuntimeError("close failed")
+
+        # Must not raise: errors in a finalizer are only printed as "Exception ignored in"
+        self.adapter.__del__()
+
+        self.adapter.client.close.assert_called_once_with()
+
+    def test_del_without_client_does_nothing(self):
+        adapter = object.__new__(HttpSubmodelAdapter)
+
+        adapter.__del__()
 
 class TestHttpSubmodelAdapterTracing(unittest.TestCase):
     """An optional tracer records the calls to the submodel service."""

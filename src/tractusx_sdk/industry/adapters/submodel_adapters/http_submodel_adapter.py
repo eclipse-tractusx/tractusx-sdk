@@ -23,7 +23,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #################################################################################
 
-from contextlib import AbstractContextManager
+from contextlib import AbstractContextManager, suppress
 from typing import Dict, Any, Mapping, Optional, Self
 import logging
 from uuid import UUID
@@ -366,4 +366,6 @@ class HttpSubmodelAdapter(TraceableMixin, SubmodelAdapter):
         """Cleanup HTTP client on adapter destruction."""
         client = getattr(self, 'client', None)
         if client is not None:
-            client.close()
+            # A finalizer must never raise: errors here would only be printed as "Exception ignored in"
+            with suppress(Exception):
+                client.close()
