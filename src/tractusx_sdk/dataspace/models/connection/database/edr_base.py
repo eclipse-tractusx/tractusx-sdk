@@ -22,7 +22,6 @@
 
 from sqlmodel import SQLModel, Field
 from sqlalchemy import JSON, String
-from sqlmodel import Column
 
 class EDRBase(SQLModel):
     transfer_id: str = Field(primary_key=True)
@@ -30,5 +29,7 @@ class EDRBase(SQLModel):
     counter_party_address: str
     query_checksum: str
     policy_checksum: str
-    edr_data: dict = Field(sa_column=Column(JSON))
-    edr_hash: str = Field(default=None, sa_column=Column(String))
+    # Use sa_type instead of sa_column: a Column object can only belong to one table,
+    # but every table class derived from EDRBase needs its own columns.
+    edr_data: dict = Field(sa_type=JSON, nullable=True)
+    edr_hash: str = Field(default=None, sa_type=String, nullable=True)
