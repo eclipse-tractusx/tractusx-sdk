@@ -15,6 +15,7 @@ See also the overarching [CHANGELOG.md](https://eclipse-tractusx.github.io/chang
 ### Fixed
 
 - fix: a catalog offer is matched against `allowed_policies` on its rules alone - `permission`, `prohibition` and `obligation` (Saturn or Jupiter spelling). Any other attribute of the policy is ignored, on both sides: the `target` DSP 2025-1 allows on a catalog Offer ("Offers MAY contain any target attributes"), an `assigner`, a `profile`, an `@context` or anything a connector adds. Inside each rule, `target`, `assigner` and `assignee` are ignored too. Before, an offer carrying `"target": "<dataset id>"` was rejected by every allow-list, even one stating exactly its rules. An allow-list entry with no rule at all still matches nothing
+- fix: the six `tck/connector/tck_e2e_*.py` scripts exit with code 1 when the run does not pass. Before, they discarded the result of `run_simple_test()` / `run_detailed_test()` and exited with code 0 after `RESULT: FAIL`, so a CI step that called a script directly succeeded
 
 ## [0.8.2] - 2026-08-18
 

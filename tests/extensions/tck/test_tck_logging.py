@@ -25,6 +25,8 @@
 
 import logging
 import os
+import runpy
+from pathlib import Path
 from unittest import mock
 
 import pytest
@@ -33,6 +35,8 @@ from tractusx_sdk.extensions import tck
 from tractusx_sdk.extensions.tck.connector import helpers
 
 SDK_LOGGER = "tractusx_sdk.some.module"
+
+TCK_SCRIPTS = sorted((Path(__file__).resolve().parents[3] / "tck" / "connector").glob("tck_e2e_*.py"))
 
 
 class _Collector(logging.Handler):
@@ -178,6 +182,27 @@ class TestDebugLevel:
         assert not hasattr(helpers, "configure_debug_logging")
         assert hasattr(tck.connector, "enable_debug_logging")
         assert not hasattr(tck.connector, "configure_debug_logging")
+
+
+class TestScriptExitCode:
+    """A CI job that calls a TCK script learns the result from the exit code."""
+
+    @pytest.mark.parametrize("script", TCK_SCRIPTS, ids=lambda path: path.stem)
+    @pytest.mark.parametrize("result, expected", [("PASS", 0), ("FAIL", 1)])
+    def test_the_exit_code_follows_the_result(self, script, result, expected, monkeypatch):
+        runner = "run_detailed_test" if "_detailed" in script.stem else "run_simple_test"
+        # The scripts import tck_config from their own directory.
+        monkeypatch.syspath_prepend(str(script.parent))
+
+        with mock.patch.object(tck.connector, runner, return_value=result) as run:
+            try:
+                runpy.run_path(str(script), run_name="__main__")
+                exit_code = 0  # a script that runs off its end exits with 0
+            except SystemExit as exc:
+                exit_code = exc.code
+
+        run.assert_called_once()
+        assert exit_code == expected
 
 
 class TestUploadSampleData:
