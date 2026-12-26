@@ -1804,7 +1804,7 @@ class BaseConnectorConsumerService(BaseService):
         url: str = dataplane_url + path
 
         dataplane_headers: dict = self.get_data_plane_headers(access_token=access_token)
-        merged_headers: dict = (headers | dataplane_headers)
+        merged_headers: dict = (headers | dataplane_headers) if headers else dataplane_headers
 
         if session:
             return HttpTools.do_get_with_session(
