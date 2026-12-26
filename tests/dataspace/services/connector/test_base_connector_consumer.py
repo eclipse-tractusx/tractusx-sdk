@@ -26,6 +26,9 @@ import unittest
 from tractusx_sdk.exceptions import CatalogRequestError, TractusXSDKError
 from unittest import mock
 import tractusx_sdk.dataspace.services.connector.base_connector_consumer as bcc
+from tractusx_sdk.dataspace.services.connector.jupiter.connector_consumer_service import (
+    ConnectorConsumerService as JupiterConnectorConsumerService,
+)
 
 class TestBaseConsumerConnectorService(unittest.TestCase):
     def setUp(self):
@@ -274,6 +277,20 @@ class TestBaseConsumerConnectorService(unittest.TestCase):
                 counter_party_address="url",
                 filter_expression=[{"foo": "bar"}]
             )
+
+    def test_do_get_with_headers_none(self):
+        service, *_ = self.create_mock_service()
+        service.do_dsp = mock.Mock(return_value=("http://dataplane", "token"))
+        with mock.patch.object(bcc.HttpTools, "do_get") as mock_get:
+            service.do_get(counter_party_id="bpn", counter_party_address="url", filter_expression=[], headers=None)
+        self.assertEqual(mock_get.call_args.kwargs["headers"], service.get_data_plane_headers("token"))
+
+    def test_jupiter_do_get_with_bpnl_without_headers(self):
+        service = JupiterConnectorConsumerService(dataspace_version="jupiter", base_url="http://test", dma_path="/test")
+        service.do_dsp = mock.Mock(return_value=("http://dataplane", "token"))
+        with mock.patch.object(bcc.HttpTools, "do_get") as mock_get:
+            service.do_get_with_bpnl(bpnl="bpn", counter_party_address="url", filter_expression=[])
+        self.assertEqual(mock_get.call_args.kwargs["headers"], service.get_data_plane_headers("token"))
 
     # Additional tests for coverage and regression
 
