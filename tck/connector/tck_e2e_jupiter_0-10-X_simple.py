@@ -40,6 +40,7 @@ For the full step-by-step version see: tck_e2e_jupiter_0-10-X_detailed.py
 """
 
 import os
+import sys
 
 from tck_config import jupiter
 from tractusx_sdk.extensions.tck.connector import (
@@ -70,4 +71,5 @@ config = SimpleTckConfig(
 # ============================================================================
 
 if __name__ == "__main__":
-    run_simple_test(config, os.path.dirname(os.path.abspath(__file__)))
+    result = run_simple_test(config, os.path.dirname(os.path.abspath(__file__)))
+    sys.exit(0 if result == "PASS" else 1)
